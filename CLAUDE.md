@@ -1,0 +1,62 @@
+# Kotahi Author Dashboard
+
+Web app for a single author to create, edit and browse research submissions.
+Hack4Impact tech lead take-home, judged as a finished product.
+
+## Stack
+
+Vite + React, TypeScript (strict), Tailwind, shadcn/ui, React Router, TanStack Query,
+React Hook Form + Zod, Express, Drizzle + SQLite, Vitest.
+
+Check installed versions in `package.json` before writing setup or config code.
+Don't rely on patterns from older major versions.
+
+## Commands
+
+- `npm run dev`: start the client (5173) and API (3001) together
+- `npm run lint` / `npm run typecheck` / `npm test`: must all pass before a commit
+- `npm run db:generate` then `npm run db:migrate`: apply schema changes
+
+## Structure
+
+- `src/pages/`: one component per route, kept thin
+- `src/components/`: shared UI (`ui/` holds shadcn components)
+- `src/features/submissions/`: submission components and data hooks
+- `server/`: Express routes; `server/db/` holds the schema and client
+- `shared/`: Zod schemas and types used by both client and server
+
+## In scope
+
+- Dashboard: paginated table, title search, status filter, last-updated filter
+- Create/edit form: DOI suffix, authors, abstract
+- Data persists in SQLite
+- Other sidebar links go to placeholder pages showing only the page name
+
+## Out of scope: do not build
+
+- Authentication, multiple users, or any role besides author
+- The Reviewer Status card (GitHub issues only)
+- Deployment or responsive layouts
+
+If a task seems to need something out of scope, stop and ask.
+
+## Conventions
+
+- One Zod schema per form, used on both client and server. Never trust the client.
+- Search, filters and page number live in the URL. Filtering happens in the database.
+- Every data view handles loading, empty, no-results and error states.
+- Forms: inline errors, disabled submit while saving, no lost input on failure.
+- Accessible by default: real labels, keyboard support, visible focus.
+- No `any`. No new dependency without asking.
+- Comments explain why, not what. No abstractions with a single use.
+
+## Workflow
+
+- Propose a plan before any change touching more than two files.
+- One feature per branch, with small commits.
+- Change only what the task needs. No drive-by refactors.
+- Done means: checks pass, edge cases tested, and the change was tried in the browser.
+
+## Lessons
+
+Add a rule here when the same mistake happens twice.
