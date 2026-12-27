@@ -28,7 +28,7 @@ Don't rely on patterns from older major versions.
 ## In scope
 
 - Dashboard: paginated table, title search, status filter, last-updated filter
-- Create/edit form: DOI suffix, authors, abstract
+- Create/edit form: research object type, title co-authors, DOI suffix, abstract
 - Data persists in SQLite
 - Other sidebar links go to placeholder pages showing only the page name
 
@@ -39,6 +39,16 @@ Don't rely on patterns from older major versions.
 - Deployment or responsive layouts
 
 If a task seems to need something out of scope, stop and ask.
+
+## Domain rules
+
+- Statuses: Unsubmitted, Submitted, Under Review, Revise, Published.
+- Manuscript number is derived, not stored: `KT-` + (1000 + id).
+- Drafts can be incomplete. Submitting requires every field except affiliation, valid emails, and an abstract of 20-2000 characters.
+- DOI suffix: trimmed, lowercased, blank stored as null, unique across submissions. The `10.35884/` prefix is fixed.
+- "Save as draft" exists only while Unsubmitted, enforced by the API too.
+- Later edits need full validation and keep the status, except Revise, which becomes Submitted.
+- Save a submission and its co-authors in one transaction, and always update `updated_at`.
 
 ## Conventions
 
