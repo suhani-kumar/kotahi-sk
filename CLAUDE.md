@@ -44,11 +44,11 @@ If a task seems to need something out of scope, stop and ask.
 
 - Statuses: Unsubmitted, Submitted, Under Review, Revise, Published.
 - Manuscript number is derived, not stored: `KT-` + (1000 + id).
-- Drafts can be incomplete. Submitting requires every field except affiliation, valid emails, and an abstract of 20-2000 characters.
+- Drafts can be incomplete. Submitting requires type, title, DOI suffix and an abstract of 20-2000 characters. Co-authors are optional, but each one added needs a first name, last name and valid email.
 - DOI suffix: trimmed, lowercased, blank stored as null, unique across submissions. The `10.35884/` prefix is fixed.
 - "Save as draft" exists only while Unsubmitted, enforced by the API too.
 - Later edits need full validation and keep the status, except Revise, which becomes Submitted.
-- Save a submission and its co-authors in one transaction, and always update `updated_at`.g
+- Save a submission and its co-authors in one transaction, and always update `updated_at`.
 
 ## Decisions
 
