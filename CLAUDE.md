@@ -28,7 +28,7 @@ Don't rely on patterns from older major versions.
 ## In scope
 
 - Dashboard: paginated table, title search, status filter, last-updated filter
-- Create/edit form: research object type, title co-authors, DOI suffix, abstract
+- Create/edit form: research object type, title, co-authors, DOI suffix, abstract
 - Data persists in SQLite
 - Other sidebar links go to placeholder pages showing only the page name
 
@@ -48,7 +48,13 @@ If a task seems to need something out of scope, stop and ask.
 - DOI suffix: trimmed, lowercased, blank stored as null, unique across submissions. The `10.35884/` prefix is fixed.
 - "Save as draft" exists only while Unsubmitted, enforced by the API too.
 - Later edits need full validation and keep the status, except Revise, which becomes Submitted.
-- Save a submission and its co-authors in one transaction, and always update `updated_at`.
+- Save a submission and its co-authors in one transaction, and always update `updated_at`.g
+
+## Decisions
+
+- No "Save as draft" after submitting, so a submitted paper can't become incomplete.
+- Manuscript number is derived from the id, so there's nothing to keep in sync.
+- Co-authors are optional, because the design doesn't mark them as required.
 
 ## Conventions
 
@@ -59,6 +65,11 @@ If a task seems to need something out of scope, stop and ask.
 - Accessible by default: real labels, keyboard support, visible focus.
 - No `any`. No new dependency without asking.
 - Comments explain why, not what. No abstractions with a single use.
+
+## Who does what
+
+- I write the Zod schemas in `shared/` and their tests. Don't edit them; suggest changes instead.
+- I approve every plan and read every diff before committing.
 
 ## Workflow
 
