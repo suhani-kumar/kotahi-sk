@@ -11,7 +11,11 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApiErrorBody, SubmissionDetail } from "@shared/api";
+import type {
+  ApiErrorBody,
+  CoAuthorSuggestion,
+  SubmissionDetail,
+} from "@shared/api";
 import { DOI_TAKEN_MESSAGE } from "@shared/config";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { SubmissionFormPage } from "@/pages/SubmissionFormPage";
@@ -63,6 +67,7 @@ let stored: SubmissionDetail;
 let saves: SaveRequest[];
 let onSave: (request: SaveRequest) => Reply | Promise<Reply>;
 let onDoiCheck: (suffix: string | null) => Reply | Promise<Reply>;
+let onCoAuthorSearch: () => Reply;
 
 async function answer(url: URL, init: RequestInit): Promise<Reply> {
   const path = url.pathname.replace("/api", "");
@@ -82,6 +87,8 @@ async function answer(url: URL, init: RequestInit): Promise<Reply> {
       return { body: [paper.status, ...Object.values(statuses)] };
     case "/doi-availability":
       return onDoiCheck(url.searchParams.get("suffix"));
+    case "/co-authors":
+      return onCoAuthorSearch();
     case "/submissions":
       return {
         body: {
@@ -107,6 +114,7 @@ beforeEach(() => {
   saves = [];
   onSave = () => ({ body: stored });
   onDoiCheck = () => ({ body: { available: true } });
+  onCoAuthorSearch = () => ({ body: [] });
   vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
     const { status = 200, body } = await answer(
       new URL(input, "http://localhost"),
@@ -305,6 +313,72 @@ describe("co-authors", () => {
     );
     expect(messageFor(cardField(1, "Email address")).trim()).toBe("");
     expect(document.activeElement).toBe(cardField(2, "Email address"));
+  });
+});
+
+describe("co-author search", () => {
+  const searchBox = () =>
+    screen.findByRole("combobox", { name: "Search existing authors" });
+
+  it("fills a new card by keyboard, hiding people already on the paper", async () => {
+    const { user } = await openPaper({ coAuthors: [jane] });
+    const matches: CoAuthorSuggestion[] = [
+      jane,
+      { ...sam, affiliation: "UIUC" },
+      ana,
+    ];
+    onCoAuthorSearch = () => ({ body: matches });
+
+    await user.click(button("Add another person"));
+    // Only the new card has a search box, and it's ready to type in.
+    expect(document.activeElement).toBe(await searchBox());
+    await user.keyboard("smi");
+
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual([
+      "Sam Smithsam@example.com · UIUC",
+      "Ana Smithana@example.com",
+    ]);
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(cardField(2, "First name").value).toBe("Sam");
+    expect(cardField(2, "Last name").value).toBe("Smith");
+    expect(cardField(2, "Email address").value).toBe("sam@example.com");
+    expect(cardField(2, "Affiliation").value).toBe("UIUC");
+    expect(document.activeElement).toBe(cardField(2, "First name"));
+    await user.keyboard("{End}my");
+    await user.click(button("Save as draft"));
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(saves[0]).toMatchObject({
+      body: {
+        coAuthors: [
+          { firstName: "Jane" },
+          { firstName: "Sammy", email: "sam@example.com" },
+        ],
+      },
+    });
+  });
+
+  it("lets the author type details by hand when nothing matches or the search fails", async () => {
+    const { user } = await openPaper();
+    await user.click(button("Add a person"));
+
+    await user.type(await searchBox(), "nobody");
+    await waitFor(async () =>
+      expect(messageFor(await searchBox())).toBe(
+        "No matches. Enter their details below.",
+      ),
+    );
+
+    onCoAuthorSearch = () => apiError(500, "INTERNAL_ERROR");
+    await user.type(await searchBox(), " else");
+    await waitFor(async () =>
+      expect(messageFor(await searchBox())).toContain(
+        "Search isn't working right now.",
+      ),
+    );
+    await user.type(cardField(1, "First name"), "Lee");
+    expect(cardField(1, "First name").value).toBe("Lee");
   });
 });
 

@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type {
+  CoAuthorSuggestion,
   CodeLabel,
   SubmissionDetail,
   SubmissionListResponse,
@@ -110,6 +111,18 @@ export function useDoiAvailability(
         signal,
       );
     },
+    enabled,
+  });
+}
+
+export function useCoAuthorSuggestions(search: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["co-authors", search],
+    queryFn: ({ signal }) =>
+      apiGet<CoAuthorSuggestion[]>(
+        `/co-authors?${new URLSearchParams({ search })}`,
+        signal,
+      ),
     enabled,
   });
 }

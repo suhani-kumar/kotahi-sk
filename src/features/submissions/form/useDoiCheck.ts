@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { doiSuffixSchema } from "@shared/submission";
+import { useSettled } from "@/lib/useSettled";
 import { useDoiAvailability } from "../queries";
 
 const CHECK_DELAY_MS = 400;
@@ -17,12 +17,7 @@ export function useDoiCheck(
 ): DoiCheck {
   const parsed = doiSuffixSchema.safeParse(value);
   const suffix = parsed.success ? parsed.data : "";
-  const [settled, setSettled] = useState(suffix);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(suffix), CHECK_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [suffix]);
+  const settled = useSettled(suffix, CHECK_DELAY_MS);
 
   // Keyed by the suffix on screen, so a late reply about an older one can't show.
   const { data, isError } = useDoiAvailability(

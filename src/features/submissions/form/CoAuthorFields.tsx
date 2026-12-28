@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useFieldArray, type UseFormReturn } from "react-hook-form";
+import type { CoAuthorSuggestion } from "@shared/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CoAuthorSearch } from "./CoAuthorSearch";
 import { FormField, inputClass } from "./FormField";
 import {
   blankCoAuthor,
@@ -18,8 +20,11 @@ const labels: Record<(typeof coAuthorFieldNames)[number], string> = {
   affiliation: "Affiliation",
 };
 
+const searchId = (index: number) => `coAuthors-${index}-search`;
+
 export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
-  const { control, register, trigger, getFieldState, formState } = form;
+  const { control, register, trigger, getFieldState, setValue, formState } =
+    form;
   const { errors } = formState;
   const { fields, append, remove } = useFieldArray({
     control,
@@ -28,6 +33,15 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
   const listRef = useRef<HTMLDivElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const removedIndex = useRef<number>(undefined);
+  const wasAdded = useRef(false);
+  // One entry per card. By position, because saving gives every card a new id.
+  const [isNew, setIsNew] = useState(() => fields.map(() => false));
+
+  useEffect(() => {
+    if (!wasAdded.current) return;
+    wasAdded.current = false;
+    document.getElementById(searchId(fields.length - 1))?.focus();
+  }, [fields]);
 
   // The button that was pressed is gone, so hand focus to its neighbour.
   useEffect(() => {
@@ -53,6 +67,17 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
     void trigger([...new Set([...visited, ...shown])]);
   }
 
+  function fill(index: number, person: CoAuthorSuggestion) {
+    for (const field of coAuthorFieldNames) {
+      setValue(`coAuthors.${index}.${field}`, person[field] ?? "", {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+    // The details are ready to review and edit.
+    form.setFocus(`coAuthors.${index}.firstName`);
+  }
+
   return (
     <section aria-labelledby="co-authors-heading">
       <h2 id="co-authors-heading" className="mb-3 text-[1.0625rem] font-medium">
@@ -68,6 +93,15 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
             className="flex items-start gap-3.5 rounded-md bg-gray-50 p-4.5"
           >
             <div className="grid flex-1 grid-cols-2 items-start gap-x-4.5 gap-y-4">
+              {isNew[index] && (
+                <div className="col-span-2">
+                  <CoAuthorSearch
+                    id={searchId(index)}
+                    control={control}
+                    onPick={(person) => fill(index, person)}
+                  />
+                </div>
+              )}
               {coAuthorFieldNames.map((field) => (
                 <FormField
                   key={field}
@@ -97,6 +131,7 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
               className="rounded-full"
               onClick={() => {
                 removedIndex.current = index;
+                setIsNew(isNew.filter((_, position) => position !== index));
                 remove(index);
               }}
             >
@@ -110,7 +145,11 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
         type="button"
         variant="link"
         className="mt-2 px-0 text-[0.9375rem] underline"
-        onClick={() => append(blankCoAuthor)}
+        onClick={() => {
+          wasAdded.current = true;
+          setIsNew([...isNew, true]);
+          append(blankCoAuthor, { shouldFocus: false });
+        }}
       >
         <PlusIcon aria-hidden />
         {fields.length === 0 ? "Add a person" : "Add another person"}
