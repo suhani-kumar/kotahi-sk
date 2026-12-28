@@ -40,6 +40,7 @@ import {
   toFormValues,
 } from "./formValues";
 import { SaveStatus } from "./SaveStatus";
+import { SubmitChecklist } from "./SubmitChecklist";
 import { TypeField } from "./TypeField";
 import { useDoiCheck } from "./useDoiCheck";
 import { useLeaveWarning } from "./useLeaveWarning";
@@ -392,7 +393,13 @@ export function SubmissionForm({
               )}
             </FormField>
           </FieldGroup>
-          <div className="mt-10 flex items-center justify-end gap-3.5">
+          {isSubmitting && (
+            <SubmitChecklist
+              control={control}
+              isDoiTaken={doiCheck.status === "taken"}
+            />
+          )}
+          <div className="mt-6 flex items-center justify-end gap-3.5">
             <SaveStatus
               isSaving={isSaving}
               hasChanges={isDirty}

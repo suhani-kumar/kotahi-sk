@@ -9,6 +9,7 @@ import { FormField, inputClass } from "./FormField";
 import {
   blankCoAuthor,
   coAuthorFieldNames,
+  fieldId,
   type FormValues,
   namesWithErrors,
 } from "./formValues";
@@ -105,7 +106,7 @@ export function CoAuthorFields({ form }: { form: UseFormReturn<FormValues> }) {
               {coAuthorFieldNames.map((field) => (
                 <FormField
                   key={field}
-                  id={`coAuthors-${index}-${field}`}
+                  id={fieldId(`coAuthors.${index}.${field}`)}
                   label={labels[field]}
                   required={field !== "affiliation"}
                   error={errors.coAuthors?.[index]?.[field]?.message}

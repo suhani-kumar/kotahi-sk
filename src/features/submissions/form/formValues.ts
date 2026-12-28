@@ -30,6 +30,9 @@ export type FieldName =
   | Exclude<keyof FormValues, "coAuthors">
   | `coAuthors.${number}.${keyof CoAuthorValues}`;
 
+/** The id of a field's input, so other parts of the form can focus it. */
+export const fieldId = (name: FieldName) => name.replaceAll(".", "-");
+
 export const blankCoAuthor: CoAuthorValues = {
   firstName: "",
   lastName: "",

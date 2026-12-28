@@ -292,6 +292,41 @@ describe("save status", () => {
   });
 });
 
+describe("submission checklist", () => {
+  const checklist = () =>
+    screen.getByRole("group", { name: "Submission checklist" });
+
+  it("lists what's missing, moves focus there, and updates while typing", async () => {
+    const { user } = await openPaper({ doiSuffix: null, abstract: null });
+    expect(checklist().textContent).toBe("2 things left: DOI suffix, abstract");
+
+    await user.click(within(checklist()).getByText("abstract"));
+    expect(document.activeElement).toBe(field("Abstract"));
+    await user.keyboard("An abstract that is long enough.");
+    expect(checklist().textContent).toBe("1 thing left: DOI suffix");
+
+    await user.click(within(checklist()).getByText("DOI suffix"));
+    await user.keyboard("new.1");
+    expect(checklist().textContent).toBe("Ready to submit");
+  });
+
+  it("appears for Revise and includes co-authors, but not after submitting", async () => {
+    await openPaper({
+      status: statuses.REVISE,
+      coAuthors: [jane, { ...sam, email: null }],
+    });
+    expect(checklist().textContent).toBe(
+      "1 thing left: co-author 2's email address",
+    );
+
+    cleanup();
+    await openPaper({ status: statuses.PUBLISHED });
+    expect(
+      screen.queryByRole("group", { name: "Submission checklist" }),
+    ).toBeNull();
+  });
+});
+
 describe("co-authors", () => {
   it("keeps the other co-authors' values and errors when one is removed", async () => {
     const { user } = await openPaper({ coAuthors: [jane, sam, ana] });
