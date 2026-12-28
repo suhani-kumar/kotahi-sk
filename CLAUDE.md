@@ -74,11 +74,11 @@ If a task seems to need something out of scope, stop and ask.
 
 ## Who does what
 
-- I write the Zod schemas in `shared/` and their tests. Don't edit them; suggest changes instead.
-- I approve every plan and read every diff before committing.
+- Claude drafts the schemas in `shared/`. I review them line by line and write the tests for `shared/submission.ts` myself.
 
 ## Workflow
 
+- Never commit or push. Leave changes uncommitted and suggest a commit message. I review the diff and do both myself.
 - Propose a plan before any change touching more than two files.
 - One feature per branch, with small commits.
 - Change only what the task needs. No drive-by refactors.
