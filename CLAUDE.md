@@ -61,6 +61,7 @@ If a task seems to need something out of scope, stop and ask.
 - The author's name comes from a one-row `profile` table, so it isn't hardcoded in the UI. Submissions don't link to it, because the app has one author.
 - Co-authors are copied into each submission, not shared, so changing someone's details later doesn't alter older papers.
 - Co-author search isn't in the Figma. I added it so authors don't retype people they've worked with.
+- Use `#3A7D26` instead of the Figma green wherever white text sits on it, for contrast.
 
 ## Conventions
 
