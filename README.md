@@ -36,3 +36,7 @@ npm test
 ## Beyond the design
 
 - **Darker green:** the Figma green has about 2.8:1 contrast with white text, below the 4.5:1 WCAG AA minimum. I used `#3A7D26` (about 5:1) so the sidebar, buttons and tags are readable.
+- **Errors as you go:** each error appears below its field when you leave it, so you don't find out only at the end.
+- **Work is never lost:** a failed save keeps what you typed, and leaving with unsaved changes asks first.
+- **Co-author search:** reuse people from past papers instead of retyping them.
+- **Ready to submit checklist:** shows what's missing and jumps to it.
