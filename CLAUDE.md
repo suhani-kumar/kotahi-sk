@@ -31,6 +31,7 @@ Don't rely on patterns from older major versions.
 - Create/edit form: research object type, title, co-authors, DOI suffix, abstract
 - Data persists in SQLite
 - Other sidebar links go to placeholder pages showing only the page name
+- Search past co-authors when adding a person to a submission
 
 ## Out of scope: do not build
 
@@ -55,6 +56,11 @@ If a task seems to need something out of scope, stop and ask.
 - No "Save as draft" after submitting, so a submitted paper can't become incomplete.
 - Manuscript number is derived from the id, so there's nothing to keep in sync.
 - Co-authors are optional, because the design doesn't mark them as required.
+- Return 409 Conflict with INVALID_STATUS if there is an attempt to save a draft on a manuscript that is already submitted. The backend enforces this restriction even when the button is hidden in the UI, preventing invalid updates from stale tabs or direct API requests. Duplicate DOI conflicts use the separate error code DOI_TAKEN.
+- Statuses and research object types are stored in lookup tables rather than hardcoded constants to centralize reference data, enforce valid values through foreign key constraints, and allow future additions or modifications without changing database schemas or duplicating values across the application.
+- The author's name comes from a one-row `profile` table, so it isn't hardcoded in the UI. Submissions don't link to it, because the app has one author.
+- Co-authors are copied into each submission, not shared, so changing someone's details later doesn't alter older papers.
+- Co-author search isn't in the Figma. I added it so authors don't retype people they've worked with.
 
 ## Conventions
 
