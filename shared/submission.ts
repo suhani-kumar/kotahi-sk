@@ -1,0 +1,128 @@
+import { z } from "zod";
+import { DOI_PREFIX } from "./config";
+
+const text = (max: number) =>
+  z.string().trim().max(max, `Use ${max} characters or fewer`);
+
+export const doiSuffixSchema = text(100)
+  .toLowerCase()
+  .regex(
+    /^[a-z0-9._\-/();:]*$/,
+    "Use only letters, numbers and . _ - / ( ) ; : with no spaces",
+  )
+  .refine(
+    (suffix) => !suffix.includes(DOI_PREFIX),
+    `Enter only the part after ${DOI_PREFIX}`,
+  );
+
+const coAuthorFields = z.object({
+  firstName: text(100).nullish(),
+  lastName: text(100).nullish(),
+  email: text(254)
+    .toLowerCase()
+    .refine(
+      (email) => email === "" || z.email().safeParse(email).success,
+      "Enter a valid email",
+    )
+    .nullish(),
+  affiliation: text(200).nullish(),
+});
+
+const submissionFields = z.object({
+  // Valid codes live in the database, so the server checks this one.
+  typeCode: z.string().trim().nullish(),
+  title: text(300).nullish(),
+  doiSuffix: doiSuffixSchema.nullish(),
+  abstract: text(2000).nullish(),
+  coAuthors: z.array(coAuthorFields).default([]),
+});
+
+type CoAuthorFields = z.output<typeof coAuthorFields>;
+type SubmissionFields = z.output<typeof submissionFields>;
+
+const isBlankRow = (row: CoAuthorFields) =>
+  !row.firstName && !row.lastName && !row.email && !row.affiliation;
+
+function rejectDuplicateEmails(
+  { coAuthors }: SubmissionFields,
+  ctx: z.RefinementCtx,
+) {
+  const seen = new Set<string>();
+  coAuthors.forEach(({ email }, index) => {
+    if (!email) return;
+    if (seen.has(email)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["coAuthors", index, "email"],
+        message: "This email is already used by another co-author",
+      });
+    }
+    seen.add(email);
+  });
+}
+
+function requireCompleteFields(
+  submission: SubmissionFields,
+  ctx: z.RefinementCtx,
+) {
+  const requireValue = (
+    value: string | null | undefined,
+    path: (string | number)[],
+    message: string,
+  ) => {
+    if (!value) ctx.addIssue({ code: "custom", path, message });
+  };
+
+  requireValue(submission.typeCode, ["typeCode"], "Choose a type");
+  requireValue(submission.title, ["title"], "Enter a title");
+  requireValue(submission.doiSuffix, ["doiSuffix"], "Enter a DOI suffix");
+  if ((submission.abstract ?? "").length < 20) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["abstract"],
+      message: "Write an abstract of at least 20 characters",
+    });
+  }
+
+  submission.coAuthors.forEach((row, index) => {
+    if (isBlankRow(row)) return;
+    const path = ["coAuthors", index];
+    requireValue(row.firstName, [...path, "firstName"], "Enter a first name");
+    requireValue(row.lastName, [...path, "lastName"], "Enter a last name");
+    requireValue(row.email, [...path, "email"], "Enter an email");
+  });
+}
+
+// Runs after the checks, so dropping blank rows can't shift the row numbers in errors.
+function normalize(submission: SubmissionFields) {
+  return {
+    typeCode: submission.typeCode || null,
+    title: submission.title || null,
+    doiSuffix: submission.doiSuffix || null,
+    abstract: submission.abstract || null,
+    coAuthors: submission.coAuthors
+      .filter((row) => !isBlankRow(row))
+      .map((row) => ({
+        firstName: row.firstName || null,
+        lastName: row.lastName || null,
+        email: row.email || null,
+        affiliation: row.affiliation || null,
+      })),
+  };
+}
+
+export const draftSubmissionSchema = submissionFields
+  .superRefine(rejectDuplicateEmails)
+  .transform(normalize);
+
+export const submitSubmissionSchema = submissionFields
+  .superRefine(rejectDuplicateEmails)
+  .superRefine(requireCompleteFields)
+  .transform(normalize);
+
+export type SubmissionInput = z.output<typeof draftSubmissionSchema>;
+
+// What the author clicked. The server decides the resulting status.
+export const saveActionSchema = z.object({
+  action: z.enum(["draft", "submit"]),
+});
