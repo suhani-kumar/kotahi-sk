@@ -1,13 +1,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/roboto";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-brand-decorative: var(--brand-decorative);
+  --color-status-unsubmitted: var(--status-unsubmitted);
+  --color-status-unsubmitted-foreground: var(--status-unsubmitted-foreground);
+  --color-status-submitted: var(--status-submitted);
+  --color-status-submitted-foreground: var(--status-submitted-foreground);
+  --color-status-under-review: var(--status-under-review);
+  --color-status-under-review-foreground: var(--status-under-review-foreground);
+  --color-status-revise: var(--status-revise);
+  --color-status-revise-foreground: var(--status-revise-foreground);
+  --color-status-published: var(--status-published);
+  --color-status-published-foreground: var(--status-published-foreground);
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: "Roboto Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,38 +60,51 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #f3f4f6;
+  --foreground: #111827;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --popover-foreground: var(--foreground);
+  /* Darker than the design's green so white text on it passes 4.5:1. */
+  --primary: #3a7d26;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;
+  --accent: #e6f1e1;
+  --accent-foreground: var(--foreground);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: var(--primary);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --radius: 0.375rem;
+  --sidebar: var(--primary);
+  --sidebar-foreground: var(--primary-foreground);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-accent: #2b5f1c;
+  --sidebar-accent-foreground: var(--primary-foreground);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: #ffffff;
+  /* The design's green. Too light for white text, so decoration only. */
+  --brand-decorative: #5dae40;
+  --status-unsubmitted: #f5bd41;
+  --status-unsubmitted-foreground: var(--foreground);
+  --status-submitted: var(--primary);
+  --status-submitted-foreground: var(--primary-foreground);
+  --status-under-review: #fdf1c7;
+  --status-under-review-foreground: #7a5b04;
+  --status-revise: #f9dedc;
+  --status-revise-foreground: #a32a22;
+  --status-published: #1f4d3a;
+  --status-published-foreground: #ffffff;
 }
 
 .dark {
@@ -127,4 +151,16 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Outside a layer so it also applies to shadcn components, whose own focus
+   ring is half transparent and hard to see on green. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Menus clip their overflow, which would cut off an outer outline. */
+[role="option"]:focus-visible {
+  outline-offset: -2px;
 }
