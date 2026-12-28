@@ -4,8 +4,9 @@ import { AppLayout } from "@/components/AppLayout";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { SubmissionFormPage } from "@/pages/SubmissionFormPage";
 
-// useBlocker, which the submission form will need, only works with a data router.
+// useBlocker, which the submission form uses, only works with a data router.
 const router = createBrowserRouter([
   {
     path: "/",
@@ -17,14 +18,8 @@ const router = createBrowserRouter([
       { path: "forms", element: <PlaceholderPage name="Forms" /> },
       { path: "users", element: <PlaceholderPage name="Users" /> },
       { path: "profile", element: <PlaceholderPage name="My profile" /> },
-      {
-        path: "submissions/new",
-        element: <PlaceholderPage name="New submission" />,
-      },
-      {
-        path: "submissions/:id/edit",
-        element: <PlaceholderPage name="Edit submission" />,
-      },
+      { path: "submissions/new", element: <SubmissionFormPage /> },
+      { path: "submissions/:id/edit", element: <SubmissionFormPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

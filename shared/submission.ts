@@ -1,8 +1,14 @@
 import { z } from "zod";
 import { DOI_PREFIX } from "./config";
 
+const ABSTRACT_MIN = 20;
+export const ABSTRACT_MAX = 2000;
+
 const text = (max: number) =>
   z.string().trim().max(max, `Use ${max} characters or fewer`);
+
+const abstractMessage = (abstract: string) =>
+  `Abstract must be between ${ABSTRACT_MIN} and ${ABSTRACT_MAX} characters (${abstract.length}/${ABSTRACT_MAX})`;
 
 export const doiSuffixSchema = text(100)
   .toLowerCase()
@@ -22,7 +28,7 @@ const coAuthorFields = z.object({
     .toLowerCase()
     .refine(
       (email) => email === "" || z.email().safeParse(email).success,
-      "Enter a valid email",
+      "Enter a valid email address",
     )
     .nullish(),
   affiliation: text(200).nullish(),
@@ -33,7 +39,13 @@ const submissionFields = z.object({
   typeCode: z.string().trim().nullish(),
   title: text(300).nullish(),
   doiSuffix: doiSuffixSchema.nullish(),
-  abstract: text(2000).nullish(),
+  abstract: z
+    .string()
+    .trim()
+    .max(ABSTRACT_MAX, {
+      error: ({ input }) => abstractMessage(String(input)),
+    })
+    .nullish(),
   coAuthors: z.array(coAuthorFields).default([]),
 });
 
@@ -73,23 +85,32 @@ function requireCompleteFields(
     if (!value) ctx.addIssue({ code: "custom", path, message });
   };
 
-  requireValue(submission.typeCode, ["typeCode"], "Choose a type");
-  requireValue(submission.title, ["title"], "Enter a title");
-  requireValue(submission.doiSuffix, ["doiSuffix"], "Enter a DOI suffix");
-  if ((submission.abstract ?? "").length < 20) {
+  requireValue(
+    submission.typeCode,
+    ["typeCode"],
+    "Type of research object is required",
+  );
+  requireValue(submission.title, ["title"], "Title is required");
+  requireValue(submission.doiSuffix, ["doiSuffix"], "DOI suffix is required");
+  const abstract = submission.abstract ?? "";
+  if (abstract.length < ABSTRACT_MIN) {
     ctx.addIssue({
       code: "custom",
       path: ["abstract"],
-      message: "Write an abstract of at least 20 characters",
+      message: abstractMessage(abstract),
     });
   }
 
   submission.coAuthors.forEach((row, index) => {
     if (isBlankRow(row)) return;
     const path = ["coAuthors", index];
-    requireValue(row.firstName, [...path, "firstName"], "Enter a first name");
-    requireValue(row.lastName, [...path, "lastName"], "Enter a last name");
-    requireValue(row.email, [...path, "email"], "Enter an email");
+    requireValue(
+      row.firstName,
+      [...path, "firstName"],
+      "First name is required",
+    );
+    requireValue(row.lastName, [...path, "lastName"], "Last name is required");
+    requireValue(row.email, [...path, "email"], "Email address is required");
   });
 }
 

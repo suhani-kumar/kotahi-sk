@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import { and, count, desc, eq, gte, ne } from "drizzle-orm";
 import type { z } from "zod";
 import type { SubmissionDetail, SubmissionListResponse } from "@shared/api";
-import { DOI_PREFIX } from "@shared/config";
+import { DOI_PREFIX, DOI_TAKEN_MESSAGE } from "@shared/config";
 import type { listQuerySchema } from "@shared/queries";
 import {
   draftSubmissionSchema,
@@ -222,8 +222,9 @@ export function saveSubmission(db: Db, body: unknown, id?: number) {
       error.code === "SQLITE_CONSTRAINT_UNIQUE" &&
       error.message.includes("submissions.doi_suffix")
     ) {
-      const message = "This DOI is already registered";
-      throw new ApiError(409, "DOI_TAKEN", message, { doiSuffix: message });
+      throw new ApiError(409, "DOI_TAKEN", DOI_TAKEN_MESSAGE, {
+        doiSuffix: DOI_TAKEN_MESSAGE,
+      });
     }
     throw error;
   }

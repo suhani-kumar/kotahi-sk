@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ApiErrorBody, SubmissionDetail } from "@shared/api";
+import { DOI_TAKEN_MESSAGE } from "@shared/config";
 import { submissions } from "../db/schema";
 import { startTestApi, type TestApi } from "../testUtils";
 
@@ -192,7 +193,7 @@ describe("DOI suffix", () => {
       body: {
         error: {
           code: "DOI_TAKEN",
-          fields: { doiSuffix: "This DOI is already registered" },
+          fields: { doiSuffix: DOI_TAKEN_MESSAGE },
         },
       },
     };
