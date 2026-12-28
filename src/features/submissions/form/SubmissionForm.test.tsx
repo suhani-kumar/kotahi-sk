@@ -531,6 +531,29 @@ describe("DOI suffix", () => {
   });
 });
 
+describe("unsafe input", () => {
+  it("shows HTML in a title and co-author as plain text", async () => {
+    const html = `<img src=x onerror="alert(1)">`;
+    const { user } = await openPaper({ title: html });
+    onCoAuthorSearch = () => ({ body: [{ ...sam, firstName: html }] });
+    expect(field("Title").value).toBe(html);
+
+    await user.click(button("Add a person"));
+    await user.keyboard("smi");
+    const option = await screen.findByRole("option");
+    expect(option.textContent).toContain(html);
+    expect(document.querySelector("img")).toBeNull();
+    await user.click(option);
+    expect(cardField(1, "First name").value).toBe(html);
+
+    await user.click(button("Save as draft"));
+    await screen.findByText("Draft saved");
+    await user.click(screen.getByRole("link", { name: "Back to dashboard" }));
+    expect(await screen.findByText(html)).toBeTruthy();
+    expect(document.querySelector("img")).toBeNull();
+  });
+});
+
 describe("never losing work", () => {
   it("keeps everything typed when a save fails, and can retry", async () => {
     const { user } = await openPaper({ coAuthors: [jane] });

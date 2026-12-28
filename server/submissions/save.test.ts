@@ -183,6 +183,43 @@ describe("updating", () => {
   });
 });
 
+describe("unsafe input", () => {
+  const sqlText = "' OR '1'='1";
+  const text = `<script>alert("hi")</script> ${sqlText}`;
+
+  it("returns HTML and SQL exactly as typed", async () => {
+    const fields = {
+      title: text,
+      abstract: text,
+      coAuthors: [
+        { ...jane, firstName: text, lastName: text, affiliation: text },
+      ],
+    };
+    const { id } = await create({ action: "draft", ...fields });
+
+    expect((await api.request("GET", `/submissions/${id}`)).body).toMatchObject(
+      fields,
+    );
+  });
+
+  it("finds nothing when searching for SQL that is always true", async () => {
+    // Joined into the query, this search would become 1, so the data has a 1.
+    await create({
+      action: "draft",
+      title: "Paper 1",
+      coAuthors: [{ ...jane, email: "jane1@example.com" }],
+    });
+    const search = encodeURIComponent(sqlText);
+
+    expect(
+      (await api.request("GET", `/submissions?q=${search}`)).body,
+    ).toMatchObject({ items: [], total: 0 });
+    expect(
+      (await api.request("GET", `/co-authors?search=${search}`)).body,
+    ).toEqual([]);
+  });
+});
+
 describe("DOI suffix", () => {
   it("is refused when another submission has it, whatever its case", async () => {
     await create(complete);
