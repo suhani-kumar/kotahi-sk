@@ -1,9 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
-import { doiAvailabilityQuerySchema } from "@shared/queries";
+import { doiAvailabilityQuerySchema, listQuerySchema } from "@shared/queries";
 import type { Db } from "../db/client";
 import { ApiError } from "../errors";
-import { getSubmission, isDoiAvailable, saveSubmission } from "./queries";
+import {
+  getSubmission,
+  isDoiAvailable,
+  listSubmissions,
+  saveSubmission,
+} from "./queries";
 
 const idSchema = z.coerce.number().int().positive();
 
@@ -18,6 +23,10 @@ function parseId(value: string) {
 
 export function submissionRoutes(db: Db) {
   const router = Router();
+
+  router.get("/submissions", (req, res) => {
+    res.json(listSubmissions(db, listQuerySchema.parse(req.query)));
+  });
 
   router.get("/submissions/:id", (req, res) => {
     res.json(getSubmission(db, parseId(req.params.id)));

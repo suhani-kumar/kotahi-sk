@@ -1,4 +1,5 @@
 import express from "express";
+import { coAuthorRoutes } from "./coAuthors";
 import type { Db } from "./db/client";
 import { ApiError, errorHandler } from "./errors";
 import { referenceRoutes } from "./reference";
@@ -14,6 +15,7 @@ export function createApp(db: Db) {
   });
   app.use("/api", referenceRoutes(db));
   app.use("/api", submissionRoutes(db));
+  app.use("/api", coAuthorRoutes(db));
 
   app.use("/api", () => {
     throw new ApiError(404, "NOT_FOUND", "Route not found");
