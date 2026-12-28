@@ -271,6 +271,27 @@ describe("saving", () => {
   );
 });
 
+describe("save status", () => {
+  it("goes from unsaved, to saving, to saved with the time", async () => {
+    const minutesAgo = (minutes: number) =>
+      new Date(Date.now() - minutes * 60_000).toISOString();
+    const { user } = await openPaper({ updatedAt: minutesAgo(2.5) });
+    expect(screen.getByText("Draft saved 2 minutes ago")).toBeTruthy();
+
+    await user.type(field("Title"), " edited");
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+
+    let finish = (_reply: Reply) => {};
+    onSave = () => new Promise((resolve) => (finish = resolve));
+    await user.click(button("Save as draft"));
+    await screen.findByText("Saving…");
+    finish({ body: { ...stored, updatedAt: minutesAgo(0) } });
+
+    expect(await screen.findByText("Draft saved just now")).toBeTruthy();
+    expect(screen.queryByText("Unsaved changes")).toBeNull();
+  });
+});
+
 describe("co-authors", () => {
   it("keeps the other co-authors' values and errors when one is removed", async () => {
     const { user } = await openPaper({ coAuthors: [jane, sam, ana] });

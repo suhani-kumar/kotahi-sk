@@ -14,6 +14,22 @@ export function formatDateTime(iso: string) {
   return `${dateFormat.format(date)} at ${timeFormat.format(date)}`;
 }
 
+const relativeFormat = new Intl.RelativeTimeFormat("en-US");
+const MINUTE_MS = 60_000;
+
+/** For example "just now", "2 minutes ago", or "on Nov 28, 2026" after a week. */
+export function formatTimeAgo(iso: string, now: Date) {
+  const date = new Date(iso);
+  const minutes = Math.floor((now.getTime() - date.getTime()) / MINUTE_MS);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (minutes < 1) return "just now";
+  if (hours < 1) return relativeFormat.format(-minutes, "minute");
+  if (days < 1) return relativeFormat.format(-hours, "hour");
+  if (days < 7) return relativeFormat.format(-days, "day");
+  return `on ${dateFormat.format(date)}`;
+}
+
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 

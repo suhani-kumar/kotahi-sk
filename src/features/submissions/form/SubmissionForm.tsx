@@ -39,6 +39,7 @@ import {
   type SaveAction,
   toFormValues,
 } from "./formValues";
+import { SaveStatus } from "./SaveStatus";
 import { TypeField } from "./TypeField";
 import { useDoiCheck } from "./useDoiCheck";
 import { useLeaveWarning } from "./useLeaveWarning";
@@ -392,9 +393,12 @@ export function SubmissionForm({
             </FormField>
           </FieldGroup>
           <div className="mt-10 flex items-center justify-end gap-3.5">
-            <p role="status" className="text-sm text-muted-foreground">
-              {isSaving ? "Saving…" : draftSaved && !isDirty && "Draft saved"}
-            </p>
+            <SaveStatus
+              isSaving={isSaving}
+              hasChanges={isDirty}
+              draftSavedAt={isDraft ? saved?.updatedAt : undefined}
+              announceSaved={draftSaved}
+            />
             {isDraft && (
               <Button
                 {...saveButtonProps}

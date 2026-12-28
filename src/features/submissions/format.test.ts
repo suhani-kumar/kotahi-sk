@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, pageNumbers } from "./format";
+import { formatDateTime, formatTimeAgo, pageNumbers } from "./format";
 
 describe("formatDateTime", () => {
   // Built from local parts, so the test passes in any time zone.
@@ -12,6 +12,23 @@ describe("formatDateTime", () => {
     // Some versions of Intl put a narrow no-break space before AM and PM.
     const formatted = formatDateTime(date.toISOString()).replace(/\s/g, " ");
     expect(formatted).toBe(expected);
+  });
+});
+
+describe("formatTimeAgo", () => {
+  const now = new Date(2026, 10, 30, 12, 0);
+
+  it.each([
+    // The server's clock can be slightly ahead of the browser's.
+    [new Date(2026, 10, 30, 12, 1), "just now"],
+    [new Date(2026, 10, 30, 11, 59, 1), "just now"],
+    [new Date(2026, 10, 30, 11, 59), "1 minute ago"],
+    [new Date(2026, 10, 30, 11, 58), "2 minutes ago"],
+    [new Date(2026, 10, 30, 9, 30), "2 hours ago"],
+    [new Date(2026, 10, 29, 12, 0), "1 day ago"],
+    [new Date(2026, 10, 20, 12, 0), "on Nov 20, 2026"],
+  ])("formats %s", (date, expected) => {
+    expect(formatTimeAgo(date.toISOString(), now)).toBe(expected);
   });
 });
 
