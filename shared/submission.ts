@@ -21,9 +21,15 @@ export const doiSuffixSchema = text(100)
     `Enter only the part after ${DOI_PREFIX}`,
   );
 
+// Blank is allowed because drafts can be incomplete. Submitting checks for it.
+const nameSchema = text(100).refine(
+  (name) => name === "" || (/\p{L}/u.test(name) && !/[<>{}[\]]/.test(name)),
+  "Enter a name using letters",
+);
+
 const coAuthorFields = z.object({
-  firstName: text(100).nullish(),
-  lastName: text(100).nullish(),
+  firstName: nameSchema.nullish(),
+  lastName: nameSchema.nullish(),
   email: text(254)
     .toLowerCase()
     .refine(

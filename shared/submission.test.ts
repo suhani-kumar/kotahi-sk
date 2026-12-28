@@ -151,3 +151,33 @@ describe("draftSubmissionSchema", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe.each([
+  ["draft", draftSubmissionSchema],
+  ["submit", submitSubmissionSchema],
+])("co-author names on %s", (_action, schema) => {
+  const check = (names: { firstName?: string; lastName?: string }) =>
+    schema.safeParse({ ...valid, coAuthors: [{ ...jane, ...names }] });
+
+  it.each(["O'Brien", "Smith-Jones", "José", "李", "Mary Ann", "J."])(
+    "accepts %s",
+    (name) => {
+      expect(check({ firstName: name, lastName: name }).success).toBe(true);
+    },
+  );
+
+  it.each(["Jane<", "123", "{name}"])("rejects %s", (name) => {
+    const issues = check({ firstName: name, lastName: name }).error?.issues;
+    expect(issues?.map(({ path, message }) => [path.at(-1), message])).toEqual([
+      ["firstName", "Enter a name using letters"],
+      ["lastName", "Enter a name using letters"],
+    ]);
+  });
+});
+
+it("still accepts blank co-author names in a draft", () => {
+  const result = draftSubmissionSchema.safeParse({
+    coAuthors: [{ ...jane, firstName: "", lastName: " " }],
+  });
+  expect(result.success).toBe(true);
+});

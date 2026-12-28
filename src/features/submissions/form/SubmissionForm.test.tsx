@@ -532,10 +532,10 @@ describe("DOI suffix", () => {
 });
 
 describe("unsafe input", () => {
-  it("shows HTML in a title and co-author as plain text", async () => {
+  it("shows HTML in a title and affiliation as plain text", async () => {
     const html = `<img src=x onerror="alert(1)">`;
     const { user } = await openPaper({ title: html });
-    onCoAuthorSearch = () => ({ body: [{ ...sam, firstName: html }] });
+    onCoAuthorSearch = () => ({ body: [{ ...sam, affiliation: html }] });
     expect(field("Title").value).toBe(html);
 
     await user.click(button("Add a person"));
@@ -544,7 +544,7 @@ describe("unsafe input", () => {
     expect(option.textContent).toContain(html);
     expect(document.querySelector("img")).toBeNull();
     await user.click(option);
-    expect(cardField(1, "First name").value).toBe(html);
+    expect(cardField(1, "Affiliation").value).toBe(html);
 
     await user.click(button("Save as draft"));
     await screen.findByText("Draft saved");

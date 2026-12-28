@@ -191,9 +191,7 @@ describe("unsafe input", () => {
     const fields = {
       title: text,
       abstract: text,
-      coAuthors: [
-        { ...jane, firstName: text, lastName: text, affiliation: text },
-      ],
+      coAuthors: [{ ...jane, affiliation: text }],
     };
     const { id } = await create({ action: "draft", ...fields });
 
